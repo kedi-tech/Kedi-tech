@@ -29,6 +29,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check the build secrets
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+        run: |
+          [ -n "$VITE_API_URL" ] || { echo "::error::VITE_API_URL is empty. Add it in Settings > Secrets and variables > Actions (e.g. https://api.kedi-tech.com)."; exit 1; }
+          echo "VITE_API_URL is set."
+
       - uses: docker/setup-buildx-action@v3
 
       - uses: docker/login-action@v3
@@ -41,6 +48,10 @@ jobs:
         with:
           context: .
           push: true
+          # Vite inlines VITE_* variables into the JS at BUILD time:
+          # they must be passed here, not to the container at runtime.
+          build-args: |
+            VITE_API_URL=${{ secrets.VITE_API_URL }}
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}
@@ -113,7 +124,6 @@ jobs:
           REGISTRY_USER: ${{ github.actor }}
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
-          VITE_API_URL: ${{ secrets.VITE_API_URL }}
         with:
           host: ${{ secrets.SERVER_IP }}
           username: ${{ secrets.SERVER_USER }}
