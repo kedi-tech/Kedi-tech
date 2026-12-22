@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+/* ───────────── Thème (sombre par défaut, clair via .light sur <html>) ───────────── */
+:root {
+  --bg: #060a13;
+  --surface: #0c1322;
+  --surface-2: #121c31;
+  --border: rgb(148 163 184 / 0.14);
+  --fg: #e8eef8;
+  --muted: #94a3b8;
+  --primary: #3b82f6;
+  --primary-2: #22d3ee;
+  --accent: #8b5cf6;
+  --event-1: #3b82f6;
+  --event-2: #22d3ee;
+  color-scheme: dark;
+}
+.light {
+  --bg: #f7f9fc;
+  --surface: #ffffff;
+  --surface-2: #eef2f8;
+  --border: rgb(15 23 42 / 0.1);
+  --fg: #0b1324;
+  --muted: #526077;
+  --primary: #2563eb;
+  --primary-2: #0891b2;
+  --accent: #7c3aed;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-2: var(--primary-2);
+  --color-accent: var(--accent);
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@custom-variant light (&:where(.light, .light *));
+
+/* ───────────── Base ───────────── */
+html { scroll-behavior: smooth; }
+body {
+  @apply bg-bg text-fg font-sans antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: color-mix(in srgb, var(--primary) 35%, transparent); }
+:focus-visible { outline: 2px solid var(--primary-2); outline-offset: 2px; border-radius: 6px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 999px; border: 2px solid var(--bg); }
+
+/* ───────────── Composants utilitaires ───────────── */
+@utility container-x {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+@utility gradient-text {
+  background: linear-gradient(110deg, var(--primary) 0%, var(--primary-2) 45%, var(--accent) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 6s linear infinite;
+}
+@utility card {
+  @apply rounded-2xl border border-line bg-surface;
+}
+@utility glass {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn text-white shadow-lg;
+  background: linear-gradient(120deg, var(--primary), color-mix(in srgb, var(--primary-2) 80%, var(--primary)));
+  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--primary) 70%, transparent);
+  &:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-surface/60 text-fg hover:bg-surface-2;
+}
+@utility btn-danger {
+  @apply btn bg-red-600 text-white hover:bg-red-500;
+}
+@utility input {
+  @apply w-full rounded-xl border border-line bg-surface-2/60 px-4 py-2.5 text-sm text-fg placeholder:text-muted/70 transition outline-none focus:border-primary focus:ring-2 focus:ring-primary/25;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-fg;
+}
+@utility section {
+  @apply py-20 md:py-28;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2/70 px-3 py-1 text-xs font-medium text-muted;
+}
+
+/* Grille hexagonale (rappel du logo) */
+@utility bg-hex {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0 32L0 82V66l28 16 28-16v16L28 98z' fill='none' stroke='%233b82f6' stroke-opacity='0.08' stroke-width='1'/%3E%3C/svg%3E");
+}
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+/* ───────────── Animations ───────────── */
+@keyframes shine { to { background-position: 200% center; } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, -50px) scale(1.1); }
+  66% { transform: translate(-30px, 30px) scale(0.92); }
+}
+.animate-marquee { animation: marquee 35s linear infinite; }
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-spin-slow { animation: spin-slow 24s linear infinite; }
+.animate-blob { animation: blob 16s ease-in-out infinite; }
+.pause-on-hover:hover .animate-marquee { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Contenu riche (descriptions) */
+.prose-kt p { @apply mb-4 leading-relaxed text-muted; }
